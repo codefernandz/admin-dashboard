@@ -1,7 +1,7 @@
 # AdminHub
 
-Dashboard de administración full stack — gestión de usuarios, roles y permisos con autenticación
-JWT, arquitectura por capas y panel de administración.
+Dashboard de administración full stack: gestión de usuarios con autenticación JWT y
+arquitectura por capas. Proyecto de aprendizaje DAW.
 
 ![Node.js](https://img.shields.io/badge/Node.js_24-3C873A?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express_5-1E1E1E?style=for-the-badge&logo=express&logoColor=white)
@@ -14,30 +14,32 @@ JWT, arquitectura por capas y panel de administración.
 
 ---
 
-## Tabla de contenidos
+## Stack
 
-- [Requisitos](#requisitos)
-- [Instalación](#instalación)
-- [Scripts disponibles](#scripts-disponibles)
-- [Desarrollo](#desarrollo)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Arquitectura](#arquitectura)
-- [API](#api)
-- [Convenciones](#convenciones)
-- [Decisiones técnicas](#decisiones-técnicas)
-- [Solución de problemas](#solución-de-problemas)
-- [Estado actual](#estado-actual)
-- [Roadmap](#roadmap)
+| Capa | Tecnología |
+| --- | --- |
+| Runtime | Node.js 24 |
+| Framework | Express 5 |
+| Lenguaje | TypeScript 6 (estricto) |
+| Base de datos | PostgreSQL 18 |
+| ORM | Drizzle ORM + drizzle-kit |
+| Validación | Zod 4 |
+| Auth | JWT + bcrypt |
+| Frontend | React 19 + Vite 8 |
+| Tests | Vitest 5 + Supertest |
+| Monorepo | npm workspaces |
 
 ---
 
 ## Requisitos
 
-| Herramienta | Versión mínima | Verificar con    |
-| ----------- | -------------- | ---------------- |
-| Node.js     | 24             | `node -v`        |
-| npm         | 11             | `npm -v`         |
-| PostgreSQL  | 18             | `psql --version` |
+| Herramienta | Versión mínima |
+| --- | --- |
+| Node.js | 24 |
+| npm | 11 |
+| PostgreSQL | 18 |
+
+---
 
 ## Instalación
 
@@ -48,3 +50,124 @@ npm install
 # 2. Variables de entorno
 cp apps/api/.env.example apps/api/.env
 ```
+
+Edita `apps/api/.env` con tu conexión a PostgreSQL:
+
+```env
+DATABASE_URL=postgresql://usuario:password@localhost:5432/adminhub
+```
+
+Genera los secretos de firma:
+
+```bash
+openssl rand -base64 48   # JWT_SECRET
+openssl rand -base64 48   # JWT_REFRESH_SECRET (distinto)
+```
+
+La aplicación **no arranca** si la configuración es inválida.
+
+---
+
+## Scripts
+
+Desde la raíz del monorepo:
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev:api` | API en modo desarrollo (`http://localhost:3000/api/v1`) |
+| `npm run dev:web` | Frontend con HMR (`http://localhost:5173`) |
+| `npm run build` | Compila todos los workspaces |
+| `npm run typecheck` | Comprueba tipos sin emitir archivos |
+| `npm test` | Ejecuta la suite de tests |
+
+Por workspace:
+
+```bash
+npm -w apps/api run dev      # solo la API
+npm -w apps/web run build    # solo el frontend
+```
+
+---
+
+## Levantar el proyecto
+
+```bash
+# Terminal 1 - API
+npm run dev:api
+
+# Terminal 2 - Frontend
+npm run dev:web
+```
+
+Verificar que responde:
+
+```bash
+curl http://localhost:3000/api/v1/health
+# { "success": true, "data": { "status": "ok" } }
+```
+
+---
+
+## Estructura
+
+```text
+admin-dashboard/
+├── apps/
+│   ├── api/                      backend
+│   │   ├── src/
+│   │   │   ├── config/           validación de variables de entorno
+│   │   │   ├── controllers/      traducen HTTP
+│   │   │   ├── services/         lógica de negocio
+│   │   │   ├── repositories/     acceso a datos (único con Drizzle)
+│   │   │   ├── middlewares/      auth, errores
+│   │   │   ├── routes/           endpoints
+│   │   │   ├── db/               esquema y migraciones
+│   │   │   ├── types/            tipos del dominio
+│   │   │   ├── utils/            helpers
+│   │   │   ├── app.ts            monta la app (no escucha)
+│   │   │   └── server.ts         abre el puerto
+│   │   └── drizzle.config.ts
+│   └── web/                      frontend React + Vite
+├── package.json                  workspaces npm
+└── README.md
+```
+
+**Arquitectura por capas:** `routes -> controllers -> services -> repositories -> PostgreSQL`.
+Cada capa solo conoce a la inmediatamente inferior.
+
+---
+
+## API
+
+Base: `/api/v1`
+
+| Método | Ruta | Descripción | Auth |
+| --- | --- | --- | --- |
+| GET | `/health` | Estado del servicio | No |
+| POST | `/auth/login` | Login -> devuelve JWT | No |
+| GET | `/users/me` | Perfil del usuario autenticado | Bearer |
+
+### Ejemplo
+
+```bash
+# Login
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@adminhub.dev","password":"<password>"}'
+
+# Endpoint protegido
+curl http://localhost:3000/api/v1/users/me -H "Authorization: Bearer <token>"
+```
+
+### Formatos de respuesta
+
+```json
+{ "success": true, "data": { ... } }
+{ "success": false, "error": { "code": "UNAUTHORIZED", "message": "..." } }
+```
+
+---
+
+## Licencia
+
+Proyecto de aprendizaje — DAW.
