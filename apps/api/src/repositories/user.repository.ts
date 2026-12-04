@@ -33,5 +33,6 @@ export async function findById(id: string): Promise<User | undefined> {
 /** Exportado para que los tests usen las mismas credenciales que el seed. */
 export const SEED_CREDENTIALS = {
   admin: { email: "admin@adminhub.dev", password: "Adm1n#Hub2026" },
+  manager: { email: "manager@adminhub.dev", password: "M4nager#Hub2026" },
   viewer: { email: "viewer@adminhub.dev", password: "V13wer#Hub2026" },
 } as const;

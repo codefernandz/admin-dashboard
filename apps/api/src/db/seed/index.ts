@@ -75,6 +75,12 @@ async function seed() {
         passwordHash: await hashPassword("V13wer#Hub2026"),
         roleId: roleId("viewer"),
       },
+      {
+        email: "manager@adminhub.dev",
+        name: "Manager",
+        passwordHash: await hashPassword("M4nager#Hub2026"),
+        roleId: roleId("manager"),
+      },
     ])
     .onConflictDoNothing();
 
