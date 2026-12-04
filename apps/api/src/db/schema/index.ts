@@ -1,6 +1,4 @@
-// Aquí irán las tablas, una por archivo:
-//   export * from './users.js';
-//   export * from './roles.js';
-// Sprint 2: primeras tablas reales.
-
-export { };
+export * from "./roles.js";
+export * from "./permissions.js";
+export * from "./role-permissions.js";
+export * from "./users.js";
