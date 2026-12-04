@@ -43,33 +43,113 @@ arquitectura por capas. Proyecto de aprendizaje DAW.
 
 ---
 
-## Instalación
+## Puesta en marcha desde cero
+
+> El orden importa: **sin tablas no hay datos y sin secretos la app no arranca**.
+
+### 1 · Dependencias
 
 ```bash
-# 1. Dependencias de todos los workspaces
 npm install
+```
 
-# 2. Variables de entorno
+### 2 · Variables de entorno
+
+Copia la plantilla:
+
+```bash
 cp apps/api/.env.example apps/api/.env
 ```
 
-Edita `apps/api/.env` con tu conexión a PostgreSQL:
+Edita `apps/api/.env` y rellena `DATABASE_URL` con tu conexión:
 
 ```env
 DATABASE_URL=postgresql://usuario:password@localhost:5432/adminhub
 ```
 
-Genera los secretos de firma:
+Genera cada secreto **por separado** (cada uno, un comando distinto):
 
 ```bash
-openssl rand -base64 48   # JWT_SECRET
-openssl rand -base64 48   # JWT_REFRESH_SECRET (distinto)
+openssl rand -base64 48   # pega el resultado en JWT_SECRET
 ```
 
-La aplicación **no arranca** si la configuración es inválida.
+```bash
+openssl rand -base64 48   # pega el resultado en JWT_REFRESH_SECRET
+```
+
+> Los dos valores tienen que ser **distintos**. Si son iguales, un access token vale como refresh.
+
+### 3 · Crear la base de datos
+
+```bash
+createdb adminhub
+```
+
+> Solo la primera vez. Si ya existe, este comando falla y no pasa nada.
+
+### 4 · Migraciones
+
+Crean las 4 tablas (`roles`, `permissions`, `role_permissions`, `users`):
+
+```bash
+cd apps/api
+npx drizzle-kit migrate
+cd ../..
+```
+
+### 5 · Datos iniciales
+
+3 roles, 7 permisos y 3 usuarios. **Idempotente**: se puede ejecutar sin duplicar.
+
+```bash
+npm run seed -w apps/api
+```
+
+### 6 · Arrancar
+
+```bash
+npm run dev:api
+```
+
+### Comprobar que funciona
+
+```bash
+curl http://localhost:3000/api/v1/health
+```
+
+Debe responder:
+
+```json
+{ "success": true, "data": { "status": "ok" } }
+```
+
+Y el login con un usuario del seeder:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@adminhub.dev","password":"Adm1n#Hub2026"}'
+```
+
+Debe responder con un `token` y el usuario:
+
+```json
+{ "success": true, "data": { "token": "eyJ...", "user": { ... } } }
+```
+
+### Generar nuevas migraciones
+
+Cuando cambies algo en `db/schema/`:
+
+```bash
+cd apps/api
+npx drizzle-kit generate
+cd ../..
+```
+
+> Genera un `.sql` **con la diferencia** respecto a la última migración. Léelo antes de aplicarlo.
 
 ---
-
 ## Scripts
 
 Desde la raíz del monorepo:
@@ -81,31 +161,13 @@ Desde la raíz del monorepo:
 | `npm run build`     | Compila todos los workspaces                            |
 | `npm run typecheck` | Comprueba tipos sin emitir archivos                     |
 | `npm test`          | Ejecuta la suite de tests                               |
+| `npm run seed -w apps/api` | Rellena roles, permisos y usuarios (idempotente) |
 
 Por workspace:
 
 ```bash
 npm -w apps/api run dev      # solo la API
 npm -w apps/web run build    # solo el frontend
-```
-
----
-
-## Levantar el proyecto
-
-```bash
-# Terminal 1 - API
-npm run dev:api
-
-# Terminal 2 - Frontend
-npm run dev:web
-```
-
-Verificar que responde:
-
-```bash
-curl http://localhost:3000/api/v1/health
-# { "success": true, "data": { "status": "ok" } }
 ```
 
 ---
