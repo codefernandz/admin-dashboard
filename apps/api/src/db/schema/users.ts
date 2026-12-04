@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   foreignKey,
+  index,
   pgTable,
   text,
   timestamp,
@@ -33,6 +34,8 @@ export const users = pgTable(
     updatedBy: uuid("updated_by"),
   },
   (table) => [
+    index("users_role_id_idx").on(table.roleId),
+    index("users_deleted_at_idx").on(table.deletedAt),
     foreignKey({
       columns: [table.createdBy],
       foreignColumns: [table.id],
