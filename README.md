@@ -150,18 +150,19 @@ cd ../..
 > Genera un `.sql` **con la diferencia** respecto a la última migración. Léelo antes de aplicarlo.
 
 ---
+
 ## Scripts
 
 Desde la raíz del monorepo:
 
-| Comando             | Qué hace                                                |
-| ------------------- | ------------------------------------------------------- |
-| `npm run dev:api`   | API en modo desarrollo (`http://localhost:3000/api/v1`) |
-| `npm run dev:web`   | Frontend con HMR (`http://localhost:5173`)              |
-| `npm run build`     | Compila todos los workspaces                            |
-| `npm run typecheck` | Comprueba tipos sin emitir archivos                     |
-| `npm test`          | Ejecuta la suite de tests                               |
-| `npm run seed -w apps/api` | Rellena roles, permisos y usuarios (idempotente) |
+| Comando                    | Qué hace                                                |
+| -------------------------- | ------------------------------------------------------- |
+| `npm run dev:api`          | API en modo desarrollo (`http://localhost:3000/api/v1`) |
+| `npm run dev:web`          | Frontend con HMR (`http://localhost:5173`)              |
+| `npm run build`            | Compila todos los workspaces                            |
+| `npm run typecheck`        | Comprueba tipos sin emitir archivos                     |
+| `npm test`                 | Ejecuta la suite de tests                               |
+| `npm run seed -w apps/api` | Rellena roles, permisos y usuarios (idempotente)        |
 
 Por workspace:
 

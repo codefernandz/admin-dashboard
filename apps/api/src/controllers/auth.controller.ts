@@ -1,11 +1,11 @@
-import type { Request, Response } from "express";
-import { z } from "zod";
-import { login } from "../services/auth.service.js";
-import { ok } from "../utils/api-response.js";
+import type { Request, Response } from 'express';
+import { z } from 'zod';
+import { login } from '../services/auth.service.js';
+import { ok } from '../utils/api-response.js';
 
 export const loginSchema = z.object({
-  email: z.email("Email inválido"),
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  email: z.email('Email inválido'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
 });
 
 export async function loginHandler(req: Request, res: Response): Promise<void> {

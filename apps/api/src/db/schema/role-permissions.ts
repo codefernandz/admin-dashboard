@@ -1,16 +1,16 @@
-import { pgTable, primaryKey, uuid } from "drizzle-orm/pg-core";
-import { roles } from "./roles.js";
-import { permissions } from "./permissions.js";
+import { pgTable, primaryKey, uuid } from 'drizzle-orm/pg-core';
+import { roles } from './roles.js';
+import { permissions } from './permissions.js';
 
 export const rolePermissions = pgTable(
-  "role_permissions",
+  'role_permissions',
   {
-    roleId: uuid("role_id")
+    roleId: uuid('role_id')
       .notNull()
-      .references(() => roles.id, { onDelete: "cascade" }),
-    permissionId: uuid("permission_id")
+      .references(() => roles.id, { onDelete: 'cascade' }),
+    permissionId: uuid('permission_id')
       .notNull()
-      .references(() => permissions.id, { onDelete: "cascade" }),
+      .references(() => permissions.id, { onDelete: 'cascade' }),
   },
   (table) => [primaryKey({ columns: [table.roleId, table.permissionId] })],
 );

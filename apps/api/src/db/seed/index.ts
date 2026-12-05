@@ -1,27 +1,27 @@
-import { db, pool } from "../client.js";
-import { users, roles, permissions, rolePermissions } from "../schema/index.js";
-import { hashPassword } from "../../utils/password.js";
+import { db, pool } from '../client.js';
+import { users, roles, permissions, rolePermissions } from '../schema/index.js';
+import { hashPassword } from '../../utils/password.js';
 
 async function seed() {
   await db
     .insert(roles)
     .values([
-      { name: "admin", description: "Acceso total" },
-      { name: "manager", description: "Gestiona usuarios, sin borrar" },
-      { name: "viewer", description: "Solo consulta" },
+      { name: 'admin', description: 'Acceso total' },
+      { name: 'manager', description: 'Gestiona usuarios, sin borrar' },
+      { name: 'viewer', description: 'Solo consulta' },
     ])
     .onConflictDoNothing();
 
   await db
     .insert(permissions)
     .values([
-      { code: "users:read", description: "Ver una ficha concreta" },
-      { code: "users:list", description: "Ver el listado completo" },
-      { code: "users:create", description: "Dar de alta" },
-      { code: "users:update", description: "Editar" },
-      { code: "users:delete", description: "Borrar o desactivar" },
-      { code: "roles:read", description: "Ver roles disponibles" },
-      { code: "roles:assign", description: "Cambiar el rol de alguien" },
+      { code: 'users:read', description: 'Ver una ficha concreta' },
+      { code: 'users:list', description: 'Ver el listado completo' },
+      { code: 'users:create', description: 'Dar de alta' },
+      { code: 'users:update', description: 'Editar' },
+      { code: 'users:delete', description: 'Borrar o desactivar' },
+      { code: 'roles:read', description: 'Ver roles disponibles' },
+      { code: 'roles:assign', description: 'Cambiar el rol de alguien' },
     ])
     .onConflictDoNothing();
 
@@ -33,22 +33,16 @@ async function seed() {
 
   const map: Record<string, string[]> = {
     admin: [
-      "users:read",
-      "users:list",
-      "users:create",
-      "users:update",
-      "users:delete",
-      "roles:read",
-      "roles:assign",
+      'users:read',
+      'users:list',
+      'users:create',
+      'users:update',
+      'users:delete',
+      'roles:read',
+      'roles:assign',
     ],
-    manager: [
-      "users:read",
-      "users:list",
-      "users:create",
-      "users:update",
-      "roles:read",
-    ],
-    viewer: ["users:read"],
+    manager: ['users:read', 'users:list', 'users:create', 'users:update', 'roles:read'],
+    viewer: ['users:read'],
   };
 
   await db
@@ -64,28 +58,28 @@ async function seed() {
     .insert(users)
     .values([
       {
-        email: "admin@adminhub.dev",
-        name: "Admin",
-        passwordHash: await hashPassword("Adm1n#Hub2026"),
-        roleId: roleId("admin"),
+        email: 'admin@adminhub.dev',
+        name: 'Admin',
+        passwordHash: await hashPassword('Adm1n#Hub2026'),
+        roleId: roleId('admin'),
       },
       {
-        email: "viewer@adminhub.dev",
-        name: "Viewer",
-        passwordHash: await hashPassword("V13wer#Hub2026"),
-        roleId: roleId("viewer"),
+        email: 'viewer@adminhub.dev',
+        name: 'Viewer',
+        passwordHash: await hashPassword('V13wer#Hub2026'),
+        roleId: roleId('viewer'),
       },
       {
-        email: "manager@adminhub.dev",
-        name: "Manager",
-        passwordHash: await hashPassword("M4nager#Hub2026"),
-        roleId: roleId("manager"),
+        email: 'manager@adminhub.dev',
+        name: 'Manager',
+        passwordHash: await hashPassword('M4nager#Hub2026'),
+        roleId: roleId('manager'),
       },
     ])
     .onConflictDoNothing();
 
   await pool.end();
-  console.log("seed ok");
+  console.log('seed ok');
 }
 
 seed().catch((e) => {

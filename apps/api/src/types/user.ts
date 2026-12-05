@@ -1,4 +1,4 @@
-export type Role = "admin" | "manager" | "viewer";
+export type Role = 'admin' | 'manager' | 'viewer';
 
 export type User = {
   id: string;
@@ -8,7 +8,7 @@ export type User = {
   passwordHash: string;
 };
 
-export type PublicUser = Omit<User, "passwordHash">;
+export type PublicUser = Omit<User, 'passwordHash'>;
 
 export type JwtPayload = {
   sub: string;
