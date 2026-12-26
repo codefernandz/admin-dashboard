@@ -15,3 +15,12 @@ export type JwtPayload = {
   email: string;
   role: Role;
 };
+
+export type CreateUserData = {
+  email: string;
+  name: string;
+  passwordHash: string;
+  roleId: string;
+};
+
+export type UpdateUserData = Partial<{ email: string; name: string }>;
